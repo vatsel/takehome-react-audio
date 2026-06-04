@@ -51,7 +51,7 @@ function App() {
         onDragOver={handleOutOfBoundsOver}
       >
         {/* Control panel for ease of testing & review */}
-        <span className='text-secondary-strong'>Enable: [light mode / dark mode] </span>
+        {/* <span className='text-secondary-strong'>Enable: [light mode / dark mode] </span> */}
         <div className="p-5 text-sm flex flex-wrap gap-x-3 tracking-tight">
           <span className="font-semibold text-secondary-strong ">[testing] set state: </span> 
           {TEST_ALL_VIEWS.map(view => {
