@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 type Props = {
     children: React.ReactNode; 
     dragEnabled: boolean;
@@ -12,15 +14,17 @@ export default function AudioUploadCardShell(
     : Props
 ){
 
+    const dragCounterRef = useRef(0);
+
     const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        
+
         if (!dragEnabled) return;
 
+        dragCounterRef.current++;
         if (e.dataTransfer.types.includes('Files')) onDraggingActive();
     };
-
 
     const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
@@ -28,29 +32,24 @@ export default function AudioUploadCardShell(
 
         if (!dragEnabled) return;
 
-        const isMovingToChildElement =
-            e.relatedTarget instanceof Node &&
-            e.currentTarget.contains(e.relatedTarget);
-
-        if (!isMovingToChildElement) {
-            onDraggingInactive();
-        }
-
+        dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
+        if (dragCounterRef.current === 0) onDraggingInactive();
     };
 
     const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
-        e.stopPropagation();        
+        e.stopPropagation();
 
         if (!dragEnabled) return;
     };
 
-    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {        
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
 
         if (!dragEnabled) return;
-        
+
+        dragCounterRef.current = 0;
         onDraggingInactive();
         onHandleFiles(e.dataTransfer.files);
     };
