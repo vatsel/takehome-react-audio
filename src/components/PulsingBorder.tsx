@@ -1,22 +1,25 @@
+import type { ColorScheme } from "../models";
 
 
 type Props = {
-    animateLoop?: boolean;
     strongMode?: boolean;
     tightMode?: boolean;
+    secondaryColorsMode?: boolean;
 }
 
-export default function PulsingBorder({animateLoop, strongMode, tightMode}: Props){
+export default function PulsingBorder({ strongMode, tightMode, secondaryColorsMode}: Props){
+
     return (
         <>
             {Array.from({length: 3}).map( (_,i) => 
                 <span 
                     key={`pulsing-border${i}`}
-                    className={`pulse 
-                        ${animateLoop ? "pulse-animation-loop-in" : ""}
+                    className={`pulse pulse-animation-loop-in
                         
                         ${strongMode 
-                            ? 'outline-primary pulse-strong' 
+                            ? secondaryColorsMode
+                                ? 'outline-secondary-strong pulse-more-opaque'
+                                : 'outline-primary pulse-more-opaque' 
                             : 'outline-foreground'
                         }
                         ${tightMode ? 'pulse-tight' : ''}

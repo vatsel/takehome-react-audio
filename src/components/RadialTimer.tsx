@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { BarsCircle } from "./BarsCircle";
 import ExIcon from "./icons/ExIcon";
 import PulsingBorder from "./PulsingBorder";
+import type { ColorScheme } from "../models";
+
+
 
 type Props = {
     percent: number;
     showFailed?: boolean;
     className?: string;
+    secondaryColorsMode?: boolean;
 };
 
-export default function RadialTimer({ percent, showFailed, className }: Props){
+export default function RadialTimer({ percent, showFailed, className, secondaryColorsMode }: Props){
     const target = Math.min(Math.max(percent, 0), 100);
 
     const [display, setDisplay] = useState(target);
@@ -58,14 +62,15 @@ export default function RadialTimer({ percent, showFailed, className }: Props){
                 items-center justify-center
                 font-normal text-2xl 
                 border 
-                ${showFailed 
-                    ? "bg-tertiary-weak border-tertiary/20 text-tertiary timer-shadow-secondary" 
-                    : "bg-primary-weakest border-primary-strong/20 text-primary timer-shadow-primary" 
-                }
+                ${secondaryColorsMode
+                    ? "bg-tertiary-weak border-secondary-strong/20 text-secondary-strong timer-shadow-secondary" 
+                    : showFailed 
+                        ? "bg-tertiary-weak border-tertiary/20 text-tertiary timer-shadow-secondary" 
+                        : "bg-primary-weakest border-primary-strong/20 text-primary timer-shadow-primary"} 
                 ${className ?? ''}
             `}
         >
-            <PulsingBorder animateLoop={!showFailed} strongMode />
+            {!showFailed && <PulsingBorder strongMode secondaryColorsMode={secondaryColorsMode} />}
 
             <BarsCircle percentFilled={showFailed ? 0 : roundedPercent} />
 

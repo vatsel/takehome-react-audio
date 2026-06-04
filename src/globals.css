@@ -177,7 +177,7 @@
   .pulse-animation-loop-in:nth-child(3) { animation-delay: 2s; }
 
 
-  .pulse-strong {
+  .pulse-more-opaque {
     --pulse-max-opacity: 0.4;
   }
 

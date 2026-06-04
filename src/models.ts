@@ -6,6 +6,7 @@ export type WithFailureReason = { failureReason: ActionFailureReason };
 export type TimerProgress = { timerProgress: number };
 export type FileScale = 'Gb' | 'Mb' | 'Kb';
 export type FileInfo = {fileSize: number, fileScale: FileScale}
+export type ColorScheme = 'primary' | 'secondary';
 
 export type CardEvent = {type: 'SERVER_PROGRESS', progress: number }
     | {type: 'CTA_CLICKED'}

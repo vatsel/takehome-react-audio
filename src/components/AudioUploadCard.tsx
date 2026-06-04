@@ -315,9 +315,8 @@ function renderMedia(
                                 : 'text-secondary-weak'}`}
                         cornerRadiusPx={24} // 24 = rounded-3xl
                     />
-                    <span className="chip media-enter">
+                    <span className="chip media-enter pointer-events-none">
                         <PulsingBorder 
-                            animateLoop
                             strongMode={cardStatus.state === 'drag-over'} 
                             tightMode={cardStatus.state === 'drag-over'}
                         />
@@ -371,6 +370,7 @@ function renderMedia(
             return <RadialTimer
                 key="generating-transcription"
                 percent={cardStatus.timerProgress}
+                secondaryColorsMode
             />;
 
         case 'transcription-failed':

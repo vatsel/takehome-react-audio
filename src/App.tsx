@@ -25,21 +25,21 @@ function App() {
 
   const handleOutOfBoundsDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    e.stopPropagation();
+    // e.stopPropagation();
   }
 
   const handleOutOfBoundsDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
-    e.stopPropagation();
+    // e.stopPropagation();
   }
 
   const handleOutOfBoundsDragLeave = (e: React.DragEvent) => {
     e.preventDefault();
-    e.stopPropagation();
+    // e.stopPropagation();
   }
   const handleOutOfBoundsOver = (e: React.DragEvent) => {
     e.preventDefault();
-    e.stopPropagation();
+    // e.stopPropagation();
   }
   return (
     <>
@@ -47,7 +47,7 @@ function App() {
         className='p-5 flex flex-col items-center gap-4'
         onDrop={handleOutOfBoundsDrop}
         onDragEnter={handleOutOfBoundsDragEnter}
-        onDragLeave={handleOutOfBoundsDragLeave}
+        // onDragLeave={handleOutOfBoundsDragLeave}
         onDragOver={handleOutOfBoundsOver}
       >
         {/* Control panel for ease of testing & review */}
