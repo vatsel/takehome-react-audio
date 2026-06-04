@@ -51,10 +51,9 @@ function App() {
         onDragOver={handleOutOfBoundsOver}
       >
         {/* Control panel for ease of testing & review */}
-        {/* <span className='text-secondary-strong'>Enable: [light mode / dark mode] </span> */}
         <div className="p-5 text-sm flex flex-wrap gap-x-3 tracking-tight justify-center items-center:w
         ">
-          <span className="font-semibold text-secondary-strong  ">[testing] set state: </span> 
+          <span className="font-semibold text-secondary-strong  ">[for testing] set state: </span> 
           {TEST_ALL_VIEWS.map(view => {
             const entryKey = view.label ?? view.state;
             const isChecked = componentViewStatus.state === view.state &&

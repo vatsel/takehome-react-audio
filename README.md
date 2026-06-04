@@ -24,3 +24,4 @@ This component accepts a **single file** as granola could generate a single reco
 
 ## Other notes
 - The font in Figma appeared to be the system-ui font which is what was implemented
+- Tested on Chrome 148.0.7778.216, Firefox 151.0.2, Safari 26.4 (21624.1.16.11.4)
