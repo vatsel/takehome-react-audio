@@ -1,4 +1,3 @@
-
 type Props = {
     children: React.ReactNode; 
     dragEnabled: boolean;
@@ -58,20 +57,23 @@ export default function AudioUploadCardShell(
 
 
     return (
-        <div 
+        <div
+            role="region"
+            aria-label="Upload audio file"
             className={`relative flex flex-col gap-16
-                w-75 h-100 
-                items-center justify-center 
-                rounded-3xl 
+                w-75 h-100
+                items-center justify-center
+                rounded-3xl
                 transition-colors
-                duration-400 ease-out 
-                ${className ?? ''};
+                duration-400 ease-out
+                ${className ? className : ''};
             `}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
         >
+            
             {children}
         </div>
     )

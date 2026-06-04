@@ -2,28 +2,26 @@ import { useState } from 'react';
 import AudioUploadCard  from './components/AudioUploadCard'
 import type { View } from './models';
 
+type TestEntry = View & { label?: string };
 
-const ALL_VIEWS = [
+const TEST_ALL_VIEWS = [
     { state: 'ready-to-upload' },
     {state: 'drag-over' },
     {state: 'uploading-audio', timerProgress: 0, fileSize: 6.5, fileScale: 'Mb'},
-    {state: 'upload-failed'},
+    {state: 'upload-failed', failureReason: 'connection-error', label: 'upload-bad-connection'},
+    {state: 'upload-failed', failureReason: 'server-error',    label: 'upload-server-error'},
     {state: 'generating-transcription', timerProgress: 0},
-    {state:'transcription-failed'},
+    {state: 'transcription-failed', failureReason: 'server-error'},
     {state:'success' },
-    {state:'after-component' },
-] satisfies readonly View[];
-
-
+] satisfies readonly TestEntry[];
 
 
 function App() {
 
-  // testing help only:
+  // Used for the review control panel, would be removed in prod
   const [componentViewStatus, setComponentViewStatus] = useState<View>(
     {state: 'ready-to-upload'}
   );
-
 
   const handleOutOfBoundsDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -53,29 +51,37 @@ function App() {
         onDragOver={handleOutOfBoundsOver}
       >
         {/* Control panel for ease of testing & review */}
-        <h1 className='text-secondary-strong/50'>( The rest of the page / ui / nav / etc goes here )</h1>
-        <h1 className='text-secondary-strong'>Enable: [light mode / dark mode] </h1>
+        <span className='text-secondary-strong'>Enable: [light mode / dark mode] </span>
         <div className="p-5 text-sm flex flex-wrap gap-x-3 tracking-tight">
-          <span className="font-semibold text-secondary-strong/80 ">[testing] set state: </span> 
-          {ALL_VIEWS.map(view => 
-            <span className="flex gap-0.5" key={`status-select-${view.state}`}>
-              <input 
-                tabIndex={-1} // as this is not part of the assignment
-                checked={componentViewStatus.state === view.state}
-                onChange={() => setComponentViewStatus(view)}
-                
-                className="opacity-60"
-                type="radio"
-              />
-              <label className='text-secondary-strong/60'>{view.state}</label>
-            </span>
-          )} 
+          <span className="font-semibold text-secondary-strong ">[testing] set state: </span> 
+          {TEST_ALL_VIEWS.map(view => {
+            const entryKey = view.label ?? view.state;
+            const isChecked = componentViewStatus.state === view.state &&
+                (!('failureReason' in view) ||
+                 ('failureReason' in componentViewStatus &&
+                  componentViewStatus.failureReason === view.failureReason));
+            return (
+              <span className="flex gap-0.5" key={`status-select-${entryKey}`}>
+                <input
+                  tabIndex={-1} // as these are not part of the assignment
+                  checked={isChecked}
+                  onChange={() => setComponentViewStatus(view)}
+                  type="radio"
+                />
+                <label className='text-secondary-strong'>{entryKey}</label>
+              </span>
+            );
+          })}
         </div>
 
-        {/* manually setting KEY to remount the component */}
-        <AudioUploadCard 
-          key={componentViewStatus.state} 
-          testInitialStatus={componentViewStatus} 
+        {/* KEY is set directly here so that the control panel will force an unmount of the component
+        for the benefit of the reviewer */}
+        <AudioUploadCard
+          key={'failureReason' in componentViewStatus 
+            ? `${componentViewStatus.state}-${componentViewStatus.failureReason}` 
+            : componentViewStatus.state
+          }
+          testInitialStatus={componentViewStatus}
         />
       </div>
     </>

@@ -39,6 +39,7 @@ export default function TextAndCta(
                     <input 
                         type="file"
                         className="sr-only"
+                        accept=".wav,audio/wav"
                         onChange={handleFileChange}
                     />
                 </label>

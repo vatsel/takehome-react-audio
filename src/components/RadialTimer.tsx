@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BarsCirle } from "./BarsCircle";
+import { BarsCircle } from "./BarsCircle";
 import ExIcon from "./icons/ExIcon";
 import PulsingBorder from "./PulsingBorder";
 
@@ -17,25 +17,30 @@ export default function RadialTimer({ percent, showFailed, className }: Props){
     const reqAnimFrame = useRef<number>(undefined);
 
     useEffect(() => {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReduced) {
+            current.current = target;
+            setDisplay(target);
+            return;
+        }
+
         const tick = () => {
             const delta = target - current.current;
 
-
             if (Math.abs(delta) < 1) {
-                // jump to target if the change is too small
                 current.current = target;
                 setDisplay(target);
                 return;
             }
-            // the ease-out function
             current.current += Math.sqrt(Math.abs(delta)) * Math.sign(delta) * 0.6;
             setDisplay(current.current);
             reqAnimFrame.current = requestAnimationFrame(tick);
         };
         reqAnimFrame.current = requestAnimationFrame(tick);
 
-        return () => { 
-            if (reqAnimFrame.current) cancelAnimationFrame(reqAnimFrame.current); 
+        return () => {
+            if (reqAnimFrame.current) cancelAnimationFrame(reqAnimFrame.current);
         };
     }, [target]);
 
@@ -43,6 +48,11 @@ export default function RadialTimer({ percent, showFailed, className }: Props){
 
     return (
         <span
+            role={showFailed ? "img" : "progressbar"}
+            aria-label={showFailed ? "Failed" : undefined}
+            aria-valuenow={showFailed ? undefined : roundedPercent}
+            aria-valuemin={showFailed ? undefined : 0}
+            aria-valuemax={showFailed ? undefined : 100}
             className={`relative flex size-20.5 rounded-full mt-9
                 media-enter
                 items-center justify-center
@@ -57,7 +67,7 @@ export default function RadialTimer({ percent, showFailed, className }: Props){
         >
             <PulsingBorder animateLoop={!showFailed} strongMode />
 
-            <BarsCirle percentFilled={showFailed ? 0 : roundedPercent} />
+            <BarsCircle percentFilled={showFailed ? 0 : roundedPercent} />
 
             {showFailed 
                 ? <ExIcon />

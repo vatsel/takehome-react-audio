@@ -10,13 +10,12 @@ import AudioUploadCardShell from "./AudioUploadCardShell";
 import TextAndCta from "./TextAndCta";
 import { createEndpoint } from "../server-mock";
 import type { CardEvent, View } from "../models";
-import { CONTENT_MAP, ERROR_MAP } from "../constants";
+import { CONTENT_MAP, ERROR_MAP, FAILURE_REASON_MAP, LIVE_ARIA_ANNOUNCEMENTS, MAX_FILE_SIZE_BYTES, WAIT_COMPLETE_HOLD_MS } from "../constants";
 import PulsingBorder from "./PulsingBorder";
 import { getFileSize } from "../utils";
 
 
 function stateReducer(viewState: View, cardEvent: CardEvent): View {
-    console.log(`stateReducer: ${viewState.state} ${cardEvent.type}`)
     if (cardEvent.type === 'DRAG_ENTER'){
         if (viewState.state === 'ready-to-upload' || viewState.state === 'drag-over'){
             return {
@@ -55,53 +54,68 @@ function stateReducer(viewState: View, cardEvent: CardEvent): View {
             return {state: 'generating-transcription', timerProgress: cardEvent.progress };
         }
 
-    } else if (cardEvent.type === 'SERVER_DONE'){   
+    } else if (cardEvent.type === 'SERVER_DONE'){
         if (viewState.state === 'uploading-audio') {
-            return {state: 'generating-transcription', timerProgress: 0};
+            return { state: 'upload-complete', timerProgress: 100, fileSize: viewState.fileSize, fileScale: viewState.fileScale };
         }
         if (viewState.state === 'generating-transcription') {
-            return { state: 'success' };
+            return { state: 'transcription-complete', timerProgress: 100 };
         }
 
         return viewState;
-  
+
+    } else if (cardEvent.type === 'TRANSITION_COMPLETE'){
+        if (viewState.state === 'upload-complete') {
+            return { state: 'generating-transcription', timerProgress: 0 };
+        }
+        if (viewState.state === 'transcription-complete') {
+            return { state: 'success' };
+        }
+
     } else if (cardEvent.type === 'CTA_CLICKED'){
         switch(viewState.state){
-            case 'ready-to-upload': 
+            case 'ready-to-upload':
             case 'drag-over':
+                // CTA not present, it's the file browser, ignore
                 break;
-    
-            case 'transcription-failed': 
+
+            case 'transcription-failed':
             case 'upload-failed':
             case 'after-component':
                 return {state: 'ready-to-upload'};
-    
-            case 'uploading-audio': 
-                return {state: 'upload-failed'};
-    
-            case 'generating-transcription': 
-                return {state: 'transcription-failed'};
-    
-            case 'success': 
+
+            case 'uploading-audio':
+            case 'upload-complete':
+            case 'generating-transcription':
+            case 'transcription-complete':
+                return { state: 'ready-to-upload' };
+
+            case 'success':
                 return {state: 'after-component'};
-    
+
             default:
                 assertNever(viewState);
         }
 
     } else if (cardEvent.type === 'SERVER_FAILED'){
-        if (viewState.state === 'uploading-audio') return { state: 'upload-failed'};
-        if (viewState.state === 'generating-transcription') {
-            return { state: 'transcription-failed'};
+        const failureReason = cardEvent.reason;
+
+        if (viewState.state === 'uploading-audio' || viewState.state === 'upload-complete') {
+            return { state: 'upload-failed', failureReason };
         }
+        
+        if (viewState.state === 'generating-transcription' || viewState.state === 'transcription-complete') {
+            return { state: 'transcription-failed', failureReason };
+        }
+
     } else if (cardEvent.type === 'FILE_REJECTED'){
         if (viewState.state === 'ready-to-upload' || viewState.state === 'drag-over'){
             return { state: viewState.state, rejectionReason: cardEvent.reason };
         }
     }     
 
-    console.log('DEBUG: state reducer dropped to original state from ', viewState.state);
-    return viewState; // no-op, stay where you are
+    // no-op, stay where you are
+    return viewState; 
 }
 
 
@@ -114,6 +128,16 @@ export default function AudioUploadCard(
         stateReducer, testInitialStatus ?? {state: 'ready-to-upload'}
     );
 
+    useEffect(() => {
+        if (cardStatus.state !== 'upload-complete' && cardStatus.state !== 'transcription-complete') return;
+
+        const timer = setTimeout(
+            () => dispatch({ type: 'TRANSITION_COMPLETE' }),
+            WAIT_COMPLETE_HOLD_MS
+        );
+
+        return () => clearTimeout(timer);
+    }, [cardStatus.state]);
 
     // simulate server queries
     useEffect(() => {
@@ -127,10 +151,13 @@ export default function AudioUploadCard(
 
         async function poll() {
             if (cancelled) return;
-
             const result = await query();
+
+            // extra safe second return to avoid any race condition
+            if (cancelled) return; 
+
             if (!result.success) { 
-                dispatch({ type: 'SERVER_FAILED' }); 
+                dispatch({ type: 'SERVER_FAILED', reason: 'server-error' }); 
                 return; 
             }
 
@@ -172,7 +199,11 @@ export default function AudioUploadCard(
             return; 
         }
         const fileSizeInB = file.size;
-        
+
+        if (fileSizeInB > MAX_FILE_SIZE_BYTES) {
+            dispatch({ type: 'FILE_REJECTED', reason: 'too-large' });
+            return;
+        }
 
         const [size, scale] = getFileSize(fileSizeInB);
         // all clear
@@ -193,7 +224,6 @@ export default function AudioUploadCard(
     const canAcceptDrop = cardStatus.state === 'ready-to-upload' 
         || cardStatus.state === 'drag-over';
 
-    // const dynamicSubtitle = 
 
     return (
         <AudioUploadCardShell
@@ -205,13 +235,20 @@ export default function AudioUploadCard(
                 ${cardIsPrimaryColour 
                         ? 'bg-primary-weakest' 
                         : 'bg-secondary-weakest' } 
-                    ${canAcceptDrop
-                        ? 'border border-transparent'
-                        : cardIsPrimaryColour
-                            ? 'border border-primary/50'
-                            : 'border border-secondary-weak'}
+                ${canAcceptDrop
+                    ? 'border border-transparent'
+                    : cardIsPrimaryColour
+                        ? 'border border-primary/50'
+                        : 'border border-secondary-weak'}
             `}
         >
+            <span
+                aria-live="polite"
+                aria-atomic="true"
+                className="sr-only"
+            >
+                {LIVE_ARIA_ANNOUNCEMENTS[cardStatus.state] ?? ''}
+            </span>
             {renderContent(
                 cardIsPrimaryColour, 
                 cardStatus, 
@@ -236,7 +273,11 @@ function renderContent(
 
     const subtitle = cardStatus.state === 'uploading-audio'
         ? `${((cardStatus.timerProgress / 100) * cardStatus.fileSize).toFixed(1)}/${cardStatus.fileSize.toFixed(1)}${cardStatus.fileScale}`
-        : textContent.subtitle;
+        : cardStatus.state === 'upload-complete'
+            ? `${cardStatus.fileSize.toFixed(1)}/${cardStatus.fileSize.toFixed(1)}${cardStatus.fileScale}`
+            : cardStatus.state === 'upload-failed' || cardStatus.state === 'transcription-failed'
+                ? FAILURE_REASON_MAP[cardStatus.failureReason]
+                : textContent.subtitle;
 
     return(
         <>
@@ -291,10 +332,15 @@ function renderMedia(
                             size-7 rounded-full z-10 
                             border border-foreground/10 
                             grid place-items-center
+                            transition-transform duration-200 ease-out
                             shadow-md
                             ${cardIsPrimaryColour 
                                     ? "bg-primary"
                                     : "bg-secondary-weak"}
+                            ${cardStatus.state === 'drag-over'
+                                ? "-translate-y-10"
+                                : ""
+                            }
                             `}
                         >
                             <ArrowUpIcon 
@@ -307,7 +353,6 @@ function renderMedia(
                                         ? "rotate-180" 
                                         : ""}
                                 `}
-                                // TODO: animate bounce down on drag-over
                             />
                         </span>
                     </span>
@@ -315,9 +360,16 @@ function renderMedia(
             );
 
         case 'uploading-audio':
-        case 'generating-transcription':
+        case 'upload-complete':
             return <RadialTimer
-                key={cardStatus.state} // force remount to show transition and start counter from 0
+                key="uploading-audio"
+                percent={cardStatus.timerProgress}
+            />;
+
+        case 'generating-transcription':
+        case 'transcription-complete':
+            return <RadialTimer
+                key="generating-transcription"
                 percent={cardStatus.timerProgress}
             />;
 
@@ -344,7 +396,7 @@ function renderMedia(
             );
 
         case 'after-component':
-            return <span className="chip" />
+            return <span className="chip invisible" />
 
         default:
             assertNever(cardStatus);

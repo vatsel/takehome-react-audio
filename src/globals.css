@@ -59,15 +59,6 @@
   --tertiary: var(--color-gray-500);
   --tertiary-weak: var(--color-gray-50);
 
-  /* Potentially to add: 
-  - edge input (dashed) vs busy (solid)  
-  - border width
-  - text sizes and color
-  - shadows
-  - animations
-  - badge (up arrow)
-
-  */
   /* ANIMATION VARS */
   --pulse-max-offset: 48px;
   --pulse-max-opacity: 0.2;
@@ -80,7 +71,6 @@
 
 
   font-family: var(--sans);
-  /* color: var(--text); */
 
 }
 
@@ -118,8 +108,9 @@
   .cta:hover {
     @apply border-foreground/15 bg-tertiary-weak;  
   }
+  .cta:focus-visible,
   .cta:has(:focus-visible) {
-    @apply outline outline-offset-2 outline-primary;
+    @apply outline outline-offset-3 outline-primary;
   }
 
 
@@ -215,5 +206,13 @@
 
   .media-enter {
     animation: media-in 200ms ease-out forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

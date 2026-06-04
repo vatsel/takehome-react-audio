@@ -10,6 +10,7 @@ export default function ExIcon(){
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
         >
             <path
                 className="draw-icon"
