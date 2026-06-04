@@ -1,0 +1,219 @@
+@import 'tailwindcss';
+
+
+@theme {
+  @keyframes scale-in {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+  }
+}
+
+@theme inline {
+  --font-sans:                var(--sans);
+  --font-heading:             var(--heading);
+  --font-mono:                var(--mono);
+
+  --color-foreground:         var(--foreground);
+  --color-background:         var(--background);
+  --color-error:              var(--error);
+
+  --color-primary:            var(--primary);
+  --color-primary-strong:     var(--primary-strong);
+  --color-primary-weak:       var(--primary-weak);
+  --color-primary-weakest:    var(--primary-weakest);
+
+  --color-secondary:          var(--secondary);
+  --color-secondary-strong:   var(--secondary-strong);
+  --color-secondary-strongest:var(--secondary-strongest);
+  --color-secondary-weak:     var(--secondary-weak);
+  --color-secondary-weakest:  var(--secondary-weakest);
+
+
+  --color-tertiary:           var(--tertiary);
+  --color-tertiary-weak:      var(--tertiary-weak);
+
+}
+
+:root {
+
+
+  /* COLOR PALETTE */
+
+  --foreground: var(--color-black);
+
+  --background: var(--color-white);
+
+  --error: var(--color-red-400);
+
+  --primary: var(--color-teal-600);
+  --primary-strong: var(--color-teal-700);
+  --primary-weak: var(--color-teal-200);
+  --primary-weakest: var(--color-teal-50);
+
+  --secondary: var(--color-zinc-300);
+  --secondary-strong: var(--color-zinc-500);
+  --secondary-strongest: var(--color-zinc-600);
+  --secondary-weak: var(--color-zinc-200);
+  --secondary-weakest: var(--color-zinc-50);
+
+  --tertiary: var(--color-gray-500);
+  --tertiary-weak: var(--color-gray-50);
+
+  /* Potentially to add: 
+  - edge input (dashed) vs busy (solid)  
+  - border width
+  - text sizes and color
+  - shadows
+  - animations
+  - badge (up arrow)
+
+  */
+  /* ANIMATION VARS */
+  --pulse-max-offset: 48px;
+  --pulse-max-opacity: 0.2;
+
+  /* FONTS */
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+
+  font-family: var(--sans);
+  /* color: var(--text); */
+
+}
+
+@layer base {
+  *::selection {
+    color: var(--background);
+    background-color: var(--primary);
+  }
+}
+
+@layer components {
+  .timer-shadow-primary {
+    box-shadow: 
+      0 10px 30px -3px color-mix(in srgb, var(--primary) 20%, transparent),
+      0 4px 20px -2px color-mix(in srgb, var(--primary) 10%, transparent);
+  }
+
+  .timer-shadow-secondary {
+    box-shadow: 
+      0 10px 30px -3px color-mix(in srgb, var(--secondary-strong) 20%, transparent),
+      0 4px 20px -2px color-mix(in srgb, var(--secondary-strong) 10%, transparent);
+  }
+
+
+  .cta {
+    @apply rounded-lg 
+      px-3 py-1 w-fit 
+      border border-foreground/10
+      bg-background
+      text-sm text-foreground
+      shadow-sm 
+      outline-primary
+      duration-200 ease-out transition-all;
+  }
+  .cta:hover {
+    @apply border-foreground/15 bg-tertiary-weak;  
+  }
+  .cta:has(:focus-visible) {
+    @apply outline outline-offset-2 outline-primary;
+  }
+
+
+  .chip {
+    @apply w-16 h-20 mt-9 z-10
+      relative flex items-center justify-center 
+      rounded-lg border-[0.5px] border-foreground/10
+      bg-background shadow-lg;
+  }
+
+
+  @keyframes waveform-loop {
+    0%    { transform: scaleY(0.3); }
+    30%   { transform: scaleY(1);   }
+    60%   { transform: scaleY(0.3); }
+    100%  { transform: scaleY(0.3); }
+  }
+
+  @keyframes waveform-in {
+    0%    { transform: scaleY(0.3); }
+    100%   { transform: scaleY(1);   }
+  }
+
+  .waveform-bar {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .animation-waveform-bar .waveform-bar {
+    animation: waveform-loop 1s ease-in-out infinite;
+  }
+
+  .animation-in-waveform-bar .waveform-bar {
+    animation: waveform-in 1s ease-out forwards;
+  }
+
+  .waveform-bar:nth-child(2) { animation-delay: 55ms;  }
+  .waveform-bar:nth-child(3) { animation-delay: 110ms; }
+  .waveform-bar:nth-child(4) { animation-delay: 220ms; }
+  .waveform-bar:nth-child(5) { animation-delay: 330ms; }
+
+
+  @keyframes pulse-in-loop {
+    0%    { opacity: 0;                         outline-offset: var(--pulse-max-offset); }
+    90%   { opacity: var(--pulse-max-opacity);  outline-offset: 8px; }
+    100%  { opacity: 0;                         outline-offset: 0px; }
+  }
+
+  .pulse { 
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    outline: 1px solid transparent;
+    outline-offset: var(--pulse-max-offset);
+    border-radius: inherit;
+    pointer-events: none; 
+    opacity: 0;
+  }
+
+  .pulse-animation-loop-in {
+    animation: pulse-in-loop 3s linear infinite;
+  }
+
+  .pulse-animation-loop-in:nth-child(2) { animation-delay: 1s; }
+  .pulse-animation-loop-in:nth-child(3) { animation-delay: 2s; }
+
+
+  .pulse-strong {
+    --pulse-max-opacity: 0.4;
+  }
+
+  .pulse-tight {
+    --pulse-max-offset: 30px;
+  }
+
+  @keyframes draw-icon-in {
+    from  { stroke-dashoffset: 1;}
+    to    { stroke-dashoffset: 0;}
+  }
+
+  .draw-icon {
+    transition: all;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-icon-in 200ms ease-out 200ms forwards;
+  }
+  .draw-icon:nth-child(2) { animation-delay: 400ms;}
+
+  @keyframes media-in {
+    from  { opacity: 0; transform: scale(0.95); }
+    to    { opacity: 1; transform: scale(1); }
+  }
+
+
+  .media-enter {
+    animation: media-in 200ms ease-out forwards;
+  }
+}
